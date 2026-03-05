@@ -374,4 +374,254 @@ document.addEventListener('DOMContentLoaded', () => {
 
     attachInfoListeners();
 
+    // ============================
+    // COMPARE ALL ALGORITHMS
+    // ============================
+    const compareAllBtn = document.getElementById('compareAllBtn');
+    const comparisonDashboard = document.getElementById('comparisonDashboard');
+    const closeBenchmarkBtn = document.getElementById('closeBenchmark');
+    let compareBarChartInstance = null;
+    let compareTrajectoryChartInstance = null;
+
+    const algoColors = {
+        'FCFS':   { border: '#ff7b00', bg: 'rgba(255,123,0,0.2)' },
+        'SSTF':   { border: '#0ffff3', bg: 'rgba(15,255,243,0.2)' },
+        'SCAN':   { border: '#58a6ff', bg: 'rgba(88,166,255,0.2)' },
+        'C-SCAN': { border: '#f778ba', bg: 'rgba(247,120,186,0.2)' },
+        'LOOK':   { border: '#7ee787', bg: 'rgba(126,231,135,0.2)' },
+        'C-LOOK': { border: '#d2a8ff', bg: 'rgba(210,168,255,0.2)' }
+    };
+
+    compareAllBtn.addEventListener('click', async () => {
+        const payload = {
+            requests: document.getElementById('requests').value,
+            head: document.getElementById('head').value,
+            size: document.getElementById('size').value,
+            direction: document.querySelector('input[name="direction"]:checked').value
+        };
+
+        const originalHTML = compareAllBtn.innerHTML;
+        compareAllBtn.innerHTML = '<i class="fa-solid fa-gear fa-spin"></i><span> BENCHMARKING...</span>';
+        compareAllBtn.disabled = true;
+
+        try {
+            const res = await fetch('/api/simulate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                renderComparison(data.results, parseInt(payload.size, 10));
+                comparisonDashboard.style.display = 'block';
+                comparisonDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                alert('FATAL ERROR: ' + data.message);
+            }
+        } catch (err) {
+            alert('SYSTEM FAILURE: Cannot reach host server.');
+        } finally {
+            compareAllBtn.innerHTML = originalHTML;
+            compareAllBtn.disabled = false;
+        }
+    });
+
+    closeBenchmarkBtn.addEventListener('click', () => {
+        comparisonDashboard.style.display = 'none';
+    });
+
+    function renderComparison(results, diskSize) {
+        const order = ['FCFS', 'SSTF', 'SCAN', 'C-SCAN', 'LOOK', 'C-LOOK'];
+        const seeks = order.map(a => results[a].total_seek);
+        const minSeek = Math.min(...seeks);
+
+        // ---- BAR CHART ----
+        if (compareBarChartInstance) compareBarChartInstance.destroy();
+
+        const barCtx = document.getElementById('compareBarChart').getContext('2d');
+        compareBarChartInstance = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: order,
+                datasets: [{
+                    label: 'Total Seek',
+                    data: seeks,
+                    backgroundColor: order.map((a, i) => {
+                        return seeks[i] === minSeek ? 'rgba(15,255,243,0.6)' : algoColors[a].bg;
+                    }),
+                    borderColor: order.map((a, i) => {
+                        return seeks[i] === minSeek ? '#0ffff3' : algoColors[a].border;
+                    }),
+                    borderWidth: 2,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: 10 },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#010409',
+                        titleFont: { family: "'VT323', monospace", size: 18 },
+                        bodyFont: { family: "'Space Mono', monospace", size: 12 },
+                        padding: 10,
+                        borderColor: '#ff7b00',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(ctx) {
+                                const isBest = ctx.parsed.y === minSeek;
+                                return `> SEEK = ${ctx.parsed.y}${isBest ? '  ★ OPTIMAL' : ''}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#30363d', lineWidth: 1 },
+                        ticks: { color: '#0ffff3', font: { family: "'VT323', monospace", size: 18 } }
+                    },
+                    y: {
+                        grid: { color: '#30363d', lineWidth: 1 },
+                        ticks: { color: '#8b949e', font: { family: "'Space Mono', monospace", size: 11 } },
+                        title: {
+                            display: true,
+                            text: 'TOTAL SEEK DISTANCE',
+                            color: '#8b949e',
+                            font: { family: "'VT323', monospace", size: 16 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ---- TRAJECTORY OVERLAY CHART ----
+        if (compareTrajectoryChartInstance) compareTrajectoryChartInstance.destroy();
+
+        const trajCtx = document.getElementById('compareTrajectoryChart').getContext('2d');
+        const maxLen = Math.max(...order.map(a => results[a].sequence.length));
+
+        const datasets = order.map(algo => {
+            const seq = results[algo].sequence;
+            const dataPoints = seq.map((val, idx) => ({ x: val, y: idx }));
+            return {
+                label: algo,
+                data: dataPoints,
+                borderColor: algoColors[algo].border,
+                borderWidth: 2,
+                pointBackgroundColor: algoColors[algo].border,
+                pointBorderColor: '#010409',
+                pointBorderWidth: 1,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                fill: false,
+                tension: 0,
+            };
+        });
+
+        compareTrajectoryChartInstance = new Chart(trajCtx, {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: 10 },
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'top',
+                        min: 0,
+                        max: diskSize - 1,
+                        grid: { color: '#30363d', lineWidth: 1 },
+                        ticks: { color: '#0ffff3', font: { family: "'VT323', monospace", size: 14 } }
+                    },
+                    y: {
+                        type: 'linear',
+                        reverse: true,
+                        grid: { color: '#30363d', lineWidth: 1 },
+                        ticks: {
+                            stepSize: 1,
+                            precision: 0,
+                            color: '#8b949e',
+                            font: { family: "'Space Mono', monospace", size: 10 },
+                            callback: function(val) { return 'OP_' + String(val).padStart(2, '0'); }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: '#c9d1d9',
+                            font: { family: "'VT323', monospace", size: 16 },
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'rect',
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#010409',
+                        titleFont: { family: "'VT323', monospace", size: 16 },
+                        bodyFont: { family: "'Space Mono', monospace", size: 11 },
+                        padding: 8,
+                        borderColor: '#30363d',
+                        borderWidth: 1,
+                        callbacks: {
+                            title: function() { return null; },
+                            label: function(ctx) {
+                                return `${ctx.dataset.label}: HEAD = ${ctx.parsed.x}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // ---- STATS TABLE ----
+        const tbody = document.getElementById('compareStatsBody');
+        tbody.innerHTML = '';
+
+        order.forEach(algo => {
+            const info = results[algo];
+            const seq = info.sequence;
+            const moves = seq.length - 1;
+            const seekDeltas = [];
+            for (let i = 1; i < seq.length; i++) {
+                seekDeltas.push(Math.abs(seq[i] - seq[i - 1]));
+            }
+            const avgSeek = moves > 0 ? (info.total_seek / moves).toFixed(1) : '0';
+            const maxSingleSeek = seekDeltas.length > 0 ? Math.max(...seekDeltas) : 0;
+            const minSingleSeek = seekDeltas.length > 0 ? Math.min(...seekDeltas) : 0;
+            const isBest = info.total_seek === minSeek;
+
+            // Star rating: best gets 5 stars, worst gets 1, others proportional
+            const maxSeekValue = Math.max(...seeks);
+            const range = maxSeekValue - minSeek;
+            let stars = 5;
+            if (range > 0) {
+                stars = Math.round(5 - ((info.total_seek - minSeek) / range) * 4);
+                stars = Math.max(1, Math.min(5, stars));
+            }
+            const starStr = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+
+            const row = document.createElement('tr');
+            row.className = `border-b border-[var(--border-main)] ${isBest ? 'bg-[rgba(15,255,243,0.05)]' : ''} hover:bg-[#1f2937] transition-none`;
+            row.innerHTML = `
+                <td class="p-3 text-left font-bold" style="color: ${algoColors[algo].border}">
+                    ${isBest ? '► ' : '  '}${algo}${isBest ? ' <span class="text-[var(--accent-cyan)] text-[10px] ml-2 uppercase tracking-widest">[OPTIMAL]</span>' : ''}
+                </td>
+                <td class="p-3 text-center ${isBest ? 'text-[var(--accent-cyan)] font-bold' : 'text-[var(--text-main)]'}">${info.total_seek}</td>
+                <td class="p-3 text-center text-[var(--text-muted)]">${avgSeek}</td>
+                <td class="p-3 text-center text-[var(--accent-amber)]">${maxSingleSeek}</td>
+                <td class="p-3 text-center text-[#7ee787]">${minSingleSeek}</td>
+                <td class="p-3 text-center text-[var(--text-muted)]">${moves}</td>
+                <td class="p-3 text-center text-[#ffd700] tracking-widest">${starStr}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
 });

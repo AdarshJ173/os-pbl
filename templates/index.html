@@ -287,6 +287,22 @@
           </button>
         </form>
       </div>
+
+      <!-- Compare All Algorithms Panel -->
+      <div class="pixel-panel p-6 border-t-[var(--accent-cyan)]">
+        <h2
+          class="text-xl font-bold mb-3 text-[var(--text-main)] uppercase border-b-2 border-dashed border-[var(--border-main)] pb-2">
+          [ Benchmark ]
+        </h2>
+        <p class="font-mono text-xs text-[var(--text-muted)] mb-4 leading-relaxed">
+          > Run all scheduling algorithms simultaneously and compare their performance side-by-side.
+        </p>
+        <button type="button" id="compareAllBtn" class="btn-terminal w-full py-3 flex justify-center items-center gap-3"
+          style="border-color: var(--accent-cyan); color: var(--accent-cyan); text-shadow: 0 0 4px var(--accent-cyan); box-shadow: inset 0 0 8px rgba(15,255,243,0.3), 0 0 8px rgba(15,255,243,0.3);">
+          <i class="fa-solid fa-chart-column text-sm"></i>
+          <span>Compare All Algorithms</span>
+        </button>
+      </div>
     </div>
 
     <!-- Output Section -->
@@ -351,6 +367,82 @@
       </div>
     </div>
   </main>
+
+  <!-- Comparison Dashboard (Full Width) -->
+  <section id="comparisonDashboard" class="w-full max-w-7xl mt-6 relative z-10" style="display: none;">
+
+    <!-- Dashboard Header -->
+    <div
+      class="pixel-panel p-4 flex flex-col md:flex-row items-center justify-between border-t-[var(--accent-cyan)] mb-4">
+      <div class="flex items-center gap-4">
+        <i
+          class="fa-solid fa-chart-column text-2xl text-[var(--accent-cyan)] drop-shadow-[0_0_8px_rgba(15,255,243,0.8)]"></i>
+        <h2 class="text-3xl font-bold retro-title uppercase">> Algorithm_Benchmark</h2>
+      </div>
+      <button type="button" id="closeBenchmark" class="btn-terminal px-4 py-2 text-base mt-3 md:mt-0"
+        style="border-color: #f85149; color: #f85149; text-shadow: 0 0 4px #f85149; box-shadow: inset 0 0 8px rgba(248,81,73,0.3), 0 0 8px rgba(248,81,73,0.3);">
+        <i class="fa-solid fa-xmark mr-2"></i> CLOSE
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- Bar Chart: Total Seek Comparison -->
+      <div class="pixel-panel flex flex-col border-t-[var(--accent-amber)]">
+        <div class="border-b-2 border-[var(--border-main)] p-4 bg-[#080b10]">
+          <h3 class="text-xl font-bold uppercase text-[var(--accent-amber)] tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-ranking-star"></i> Total Seek Comparison
+          </h3>
+          <p class="font-mono text-[10px] text-[var(--text-muted)] mt-1 uppercase">> Lower value = superior algorithm
+            efficiency</p>
+        </div>
+        <div class="p-4 bg-black flex-1 min-h-[350px] relative">
+          <canvas id="compareBarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Overlay Line Chart: All Trajectories -->
+      <div class="pixel-panel flex flex-col border-t-[var(--accent-cyan)]">
+        <div class="border-b-2 border-[var(--border-main)] p-4 bg-[#080b10]">
+          <h3 class="text-xl font-bold uppercase text-[var(--accent-cyan)] tracking-wider flex items-center gap-3">
+            <i class="fa-solid fa-wave-square"></i> Trajectory Overlay
+          </h3>
+          <p class="font-mono text-[10px] text-[var(--text-muted)] mt-1 uppercase">> All algorithm head movements on one
+            graph</p>
+        </div>
+        <div class="p-4 bg-black flex-1 min-h-[350px] relative">
+          <canvas id="compareTrajectoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Table -->
+    <div class="pixel-panel mt-4 border-t-[var(--accent-amber)]">
+      <div class="border-b-2 border-[var(--border-main)] p-4 bg-[#080b10]">
+        <h3 class="text-xl font-bold uppercase text-[var(--accent-amber)] tracking-wider flex items-center gap-3">
+          <i class="fa-solid fa-table-cells"></i> Detailed Metrics
+        </h3>
+      </div>
+      <div class="overflow-x-auto bg-black">
+        <table class="w-full font-mono text-sm" id="compareStatsTable">
+          <thead>
+            <tr class="border-b-2 border-[var(--border-main)] text-[var(--accent-cyan)] uppercase text-xs">
+              <th class="p-3 text-left">Algorithm</th>
+              <th class="p-3 text-center">Total Seek</th>
+              <th class="p-3 text-center">Avg Seek/Move</th>
+              <th class="p-3 text-center">Max Single Seek</th>
+              <th class="p-3 text-center">Min Single Seek</th>
+              <th class="p-3 text-center">Total Moves</th>
+              <th class="p-3 text-center">Rating</th>
+            </tr>
+          </thead>
+          <tbody id="compareStatsBody">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <!-- Retro Terminal Modal -->
   <div id="infoModal"
