@@ -4,12 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Disk Scheduling Simulation</title>
+  <title>Disk Scheduling Simulation - TERMINAL OS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet">
 
   <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
@@ -18,315 +17,331 @@
     @import "tailwindcss";
 
     :root {
-      /* Deep space minimalistic dark theme inspired by Linear/Vercel */
-      --bg-base: #09090b;
-      --bg-panel: rgba(24, 24, 27, 0.6);
-      --bg-elevated: rgba(39, 39, 42, 0.5);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-glow: rgba(255, 255, 255, 0.15);
+      /* Retro-futuristic terminal theme */
+      --bg-base: #010409;
+      --bg-panel: rgba(13, 17, 23, 0.95);
+      --border-main: #30363d;
       
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
       
-      --accent-primary: #818cf8;
-      --accent-glow: rgba(129, 140, 248, 0.2);
+      --accent-amber: #ff7b00; /* Terminal Orange */
+      --accent-cyan: #0ffff3;  /* Hacker Cyan */
       
-      --font-ui: 'Outfit', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-pixel: 'VT323', monospace;
+      --font-mono: 'Space Mono', monospace;
     }
 
     body {
       background-color: var(--bg-base);
       color: var(--text-main);
-      font-family: var(--font-ui);
+      font-family: var(--font-pixel);
+      font-size: 1.25rem;
+      /* Grid perspective background simulating the wall in the image */
       background-image: 
-        radial-gradient(circle at 50% 0%, var(--accent-glow) 0%, transparent 40%),
-        linear-gradient(to bottom, transparent, var(--bg-base));
-      background-attachment: fixed;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .glass-panel {
-      background: var(--bg-panel);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .glass-panel:hover {
-      border-color: var(--border-glow);
-    }
-
-    .input-minimal {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      transition: all 0.2s ease;
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-    }
-
-    .input-minimal:focus {
-      outline: none;
-      border-color: var(--accent-primary);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-      background: rgba(0, 0, 0, 0.5);
-    }
-
-    .algo-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      cursor: pointer;
+        linear-gradient(rgba(15, 255, 243, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 255, 243, 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
       position: relative;
-      overflow: hidden;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background-attachment: fixed;
     }
-    
-    .algo-card::before {
-      content: '';
+
+    body::before {
+      content: "";
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03));
-      opacity: 0;
-      transition: opacity 0.3s ease;
+      /* Vignette */
+      background: radial-gradient(circle at center, transparent 0%, #010409 100%);
+      pointer-events: none;
+      z-index: -1;
+      position: fixed;
     }
 
-    .algo-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-glow);
-      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    /* Scanlines effect */
+    body::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+      background-size: 100% 4px, 6px 100%;
+      pointer-events: none;
+      position: fixed;
+      z-index: 100;
+      opacity: 0.4;
+    }
+
+    .pixel-panel {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-main);
+      box-shadow: 6px 6px 0px rgba(0,0,0,0.8), inset 0 0 15px rgba(15, 255, 243, 0.05);
+      position: relative;
+    }
+
+    .pixel-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 4px;
+      background: var(--border-main);
+    }
+
+    .pixel-input {
+      background: #000;
+      border: 2px solid var(--border-main);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      border-radius: 0;
+      transition: all 0.2s;
+    }
+
+    .pixel-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(15, 255, 243, 0.4);
+    }
+
+    .pixel-card {
+      background: #000;
+      border: 2px solid var(--border-main);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.1s;
+    }
+
+    .pixel-card:hover { border-color: var(--accent-cyan); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--border-main); }
+
+    .pixel-card.active {
+      border-color: var(--accent-amber);
+      background: rgba(255, 123, 0, 0.1);
+      box-shadow: inset 0 0 15px rgba(255, 123, 0, 0.2), 4px 4px 0 var(--accent-amber);
+      transform: translate(-2px, -2px);
     }
     
-    .algo-card:hover::before {
-      opacity: 1;
+    .pixel-card.active .card-title {
+        color: var(--accent-amber);
     }
 
-    .algo-card.active {
-      border-color: var(--accent-primary);
-      background: linear-gradient(to bottom right, var(--bg-elevated), rgba(129, 140, 248, 0.1));
-      box-shadow: 0 0 20px var(--accent-glow);
+    .btn-terminal {
+      display: inline-block;
+      background: #000;
+      color: var(--accent-amber);
+      border: 2px solid var(--accent-amber);
+      font-family: var(--font-pixel);
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      text-shadow: 0 0 4px var(--accent-amber);
+      box-shadow: inset 0 0 8px rgba(255, 123, 0, 0.3), 0 0 8px rgba(255, 123, 0, 0.3);
+      transition: all 0.1s;
+      cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--text-main);
-      color: var(--bg-base);
-      font-weight: 600;
-      border-radius: 12px;
-      transition: all 0.2s ease;
-      border: 1px solid transparent;
+    .btn-terminal:hover {
+      background: var(--accent-amber);
+      color: #000;
+      text-shadow: none;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 15px var(--accent-amber);
     }
 
-    .btn-primary:hover {
-      background: transparent;
-      color: var(--text-main);
-      border-color: var(--text-main);
-      transform: translateY(-1px);
+    .btn-terminal:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
     }
 
-    .btn-primary:active {
-      transform: translateY(1px);
-    }
-
-    /* Custom scrollbar for a sleek look */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
+    /* Retro scrollbar */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: var(--bg-panel); border-left: 2px solid var(--border-main); }
     ::-webkit-scrollbar-thumb { 
-      background: var(--border-subtle); 
-      border-radius: 10px; 
+      background: var(--border-main); 
+      border: 2px solid var(--bg-panel);
     }
-    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
 
     /* Modal animations */
-    .modal-enter { animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .modal-exit { animation: modalFadeOut 0.2s ease-in forwards; }
+    .modal-enter { animation: modalFadeIn 0.2s steps(4) forwards; }
+    .modal-exit { animation: modalFadeOut 0.2s steps(4) forwards; }
     
     @keyframes modalFadeIn {
-      from { opacity: 0; transform: scale(0.95) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
     }
     @keyframes modalFadeOut {
-      from { opacity: 1; transform: scale(1) translateY(0); }
-      to { opacity: 0; transform: scale(0.95) translateY(10px); }
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.98); }
     }
     
     .info-btn {
-      color: var(--text-muted);
-      transition: all 0.2s ease;
+      color: var(--border-main);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.05);
-      font-size: 0.75rem;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-main);
+      background: #000;
+      font-family: var(--font-mono);
+      font-weight: bold;
+      font-size: 0.8rem;
+      transition: all 0.1s;
     }
     .info-btn:hover {
-      color: var(--text-main);
-      background: rgba(255,255,255,0.15);
-      transform: scale(1.1);
+      color: var(--accent-amber);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 5px var(--accent-amber);
     }
     
-    .text-gradient {
-      background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .retro-title {
+      font-family: var(--font-pixel);
+      color: var(--accent-cyan);
+      text-shadow: 2px 2px 0px #000, 4px 4px 0px rgba(15, 255, 243, 0.4);
+      letter-spacing: 2px;
     }
+
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
-<body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-8 xl:p-12">
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-8 relative">
 
-  <!-- Sleek Header -->
-  <header class="w-full max-w-7xl flex flex-col md:flex-row items-start md:items-center justify-between mb-10 gap-4">
-    <div>
-      <h1 class="text-3xl md:text-5xl font-bold text-gradient tracking-tight flex items-center gap-3">
-        DiskSched<span class="text-accent-primary">.</span>
-        <button type="button" class="info-btn mt-2" data-info="disk_scheduling"><i
-            class="fa-solid fa-info"></i></button>
-      </h1>
-      <p class="text-[var(--text-muted)] mt-2 font-light tracking-wide text-sm md:text-base">An immersive visualization
-        of disk scheduling algorithms.</p>
+  <!-- Header -->
+  <header
+    class="w-full max-w-7xl mb-8 flex flex-col md:flex-row items-center justify-between border-b-4 border-[var(--border-main)] pb-4">
+    <div class="flex items-center gap-4">
+      <i class="fa-solid fa-terminal text-3xl text-[var(--accent-amber)] drop-shadow-[0_0_8px_rgba(255,123,0,0.8)]"></i>
+      <div>
+        <h1 class="text-5xl font-bold retro-title uppercase">Sys> Disk_Sched.exe</h1>
+        <p class="text-[var(--text-muted)] mt-1 font-mono text-xs uppercase tracking-widest flex items-center gap-2">
+          <span>Simulation Environment v2.4</span>
+          <button type="button" class="info-btn" data-info="disk_scheduling">?</button>
+        </p>
+      </div>
+    </div>
+    <div class="hidden md:flex font-mono text-xs text-[var(--accent-cyan)] items-center gap-2 mt-4 md:mt-0">
+      <span class="animate-pulse">_</span> SYSTEM ONLINE
     </div>
   </header>
 
-  <main class="w-full max-w-7xl grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+  <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- Config Panel (Left/Top) -->
-    <div class="xl:col-span-3 xl:sticky xl:top-12 flex flex-col gap-6 w-full">
-      <div class="glass-panel p-6 md:p-8">
-        <h2 class="text-lg font-semibold mb-6 flex items-center justify-between w-full">
-          <span>Parameters</span>
-          <i class="fa-solid fa-sliders text-[var(--text-muted)] text-sm"></i>
+    <!-- Config Panel -->
+    <div class="lg:col-span-3 flex flex-col gap-6 w-full relative z-10">
+      <div class="pixel-panel p-6 border-t-[var(--accent-cyan)]">
+        <h2
+          class="text-xl font-bold mb-4 text-[var(--text-main)] uppercase border-b-2 border-dashed border-[var(--border-main)] pb-2">
+          [ Parameters ]
         </h2>
 
         <form id="simForm" class="space-y-6">
-          <div class="space-y-3">
-            <label
-              class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest flex items-center justify-between">
-              Sequence
-              <button type="button" class="info-btn" data-info="request_sequence"><i
-                  class="fa-solid fa-question"></i></button>
+          <div class="space-y-2">
+            <label class="font-mono text-xs text-[var(--text-muted)] uppercase flex items-center justify-between">
+              > Request_Array
+              <button type="button" class="info-btn" data-info="request_sequence">?</button>
             </label>
-            <textarea id="requests" rows="3" class="input-minimal w-full rounded-xl p-4 resize-none"
-              placeholder="82, 170, 43, 140, 24, 16, 190" required>82, 170, 43, 140, 24, 16, 190</textarea>
+            <textarea id="requests" rows="3" class="pixel-input w-full p-3 resize-none"
+              required>82, 170, 43, 140, 24, 16, 190</textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-3">
-              <label
-                class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest flex items-center justify-between">
-                Head
-                <button type="button" class="info-btn" data-info="initial_head"><i
-                    class="fa-solid fa-question"></i></button>
+            <div class="space-y-2">
+              <label class="font-mono text-xs text-[var(--text-muted)] uppercase flex items-center justify-between">
+                > Init_Head
+                <button type="button" class="info-btn" data-info="initial_head">?</button>
               </label>
-              <input type="number" id="head" value="50" min="0" class="input-minimal w-full rounded-xl px-4 py-3"
-                required>
+              <input type="number" id="head" value="50" min="0" class="pixel-input w-full p-2" required>
             </div>
-            <div class="space-y-3">
-              <label
-                class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest flex items-center justify-between">
-                Size
-                <button type="button" class="info-btn" data-info="disk_size"><i
-                    class="fa-solid fa-question"></i></button>
+            <div class="space-y-2">
+              <label class="font-mono text-xs text-[var(--text-muted)] uppercase flex items-center justify-between">
+                > Disk_Size
+                <button type="button" class="info-btn" data-info="disk_size">?</button>
               </label>
-              <input type="number" id="size" value="200" min="1" class="input-minimal w-full rounded-xl px-4 py-3"
-                required>
+              <input type="number" id="size" value="200" min="1" class="pixel-input w-full p-2" required>
             </div>
           </div>
 
-          <div class="space-y-3">
-            <label
-              class="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest flex items-center justify-between">
-              Direction
-              <button type="button" class="info-btn" data-info="direction"><i class="fa-solid fa-question"></i></button>
+          <div class="space-y-2">
+            <label class="font-mono text-xs text-[var(--text-muted)] uppercase flex items-center justify-between">
+              > Vector_Dir
+              <button type="button" class="info-btn" data-info="direction">?</button>
             </label>
-            <div class="flex bg-[rgba(0,0,0,0.3)] p-1 rounded-xl border border-[var(--border-subtle)] relative">
-              <label class="flex-1 text-center cursor-pointer relative z-10">
+            <div class="flex border-2 border-[var(--border-main)] relative bg-black font-mono text-sm uppercase">
+              <label class="flex-1 text-center cursor-pointer relative">
                 <input type="radio" name="direction" value="left" class="peer sr-only">
                 <div
-                  class="py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors peer-checked:text-[var(--bg-base)] rounded-lg peer-checked:bg-[var(--text-main)]">
+                  class="py-2 text-[var(--text-muted)] peer-checked:bg-[var(--accent-cyan)] peer-checked:text-black transition-none">
                   Left</div>
               </label>
-              <label class="flex-1 text-center cursor-pointer relative z-10">
+              <label class="flex-1 text-center cursor-pointer relative border-l-2 border-[var(--border-main)]">
                 <input type="radio" name="direction" value="right" class="peer sr-only" checked>
                 <div
-                  class="py-2.5 text-sm font-medium text-[var(--text-muted)] transition-colors peer-checked:text-[var(--bg-base)] rounded-lg peer-checked:bg-[var(--text-main)]">
+                  class="py-2 text-[var(--text-muted)] peer-checked:bg-[var(--accent-cyan)] peer-checked:text-black transition-none">
                   Right</div>
               </label>
             </div>
           </div>
 
-          <button type="submit" class="btn-primary w-full py-4 mt-4 flex justify-center items-center gap-2 group">
-            <span>Synthesize</span>
-            <i class="fa-solid fa-arrow-right text-sm group-hover:translate-x-1 transition-transform"></i>
+          <button type="submit" class="btn-terminal w-full py-3 mt-4 flex justify-center items-center gap-3">
+            <i class="fa-solid fa-play text-sm"></i>
+            <span>Execute</span>
           </button>
         </form>
       </div>
     </div>
 
-    <!-- Output Section (Right/Bottom) -->
-    <div class="xl:col-span-9 flex flex-col gap-8 w-full">
+    <!-- Output Section -->
+    <div class="lg:col-span-9 flex flex-col gap-6 w-full relative z-10">
 
       <!-- Initial State -->
-      <div id="initialState" class="glass-panel p-16 flex flex-col items-center justify-center text-center h-[600px]">
-        <div
-          class="w-24 h-24 rounded-full border border-[var(--border-subtle)] flex items-center justify-center mb-6 bg-[rgba(255,255,255,0.02)]">
-          <i class="fa-brands fa-hubspot text-4xl text-[var(--text-muted)] opacity-50"></i>
-        </div>
-        <h3 class="text-2xl font-semibold mb-2 text-[var(--text-main)]">Awaiting telemetry</h3>
-        <p class="text-[var(--text-muted)] max-w-md">Input your request sequence and parameters to generate the spatial
-          analysis of the disk algorithms.</p>
+      <div id="initialState"
+        class="pixel-panel p-16 flex flex-col items-center justify-center text-center h-[550px] border-t-[var(--accent-amber)]">
+        <i class="fa-solid fa-satellite-dish text-6xl text-[var(--border-main)] mb-6 animate-pulse"></i>
+        <h3 class="text-3xl font-bold mb-2 text-[var(--accent-amber)] uppercase">[ Awaiting Input ]</h3>
+        <p class="text-[var(--text-muted)] font-mono text-sm max-w-md">Input variables required. Press EXECUTE to
+          compile trajectory data.</p>
       </div>
 
       <!-- Results Area -->
-      <div id="resultsSection" style="display: none;" class="flex-col gap-6 w-full">
+      <div id="resultsSection" style="display: none;" class="flex-col gap-4 w-full">
 
         <!-- Algorithm Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="summaryCards">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="summaryCards">
           <!-- Rendered via JS -->
         </div>
 
         <!-- Main Graph Panel -->
-        <div class="glass-panel overflow-hidden flex flex-col mt-2">
+        <div class="pixel-panel flex flex-col border-t-[var(--accent-cyan)] mt-2">
 
           <!-- Top Bar of Graph Panel -->
           <div
-            class="border-b border-[var(--border-subtle)] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[rgba(255,255,255,0.02)]">
-            <div>
-              <h3 class="text-xl font-bold flex items-center gap-3" id="activeAlgoTitle">
-                FCFS Analysis
+            class="border-b-2 border-[var(--border-main)] p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#080b10]">
+            <div class="flex items-center gap-4">
+              <h3 class="text-2xl font-bold uppercase text-[var(--accent-cyan)] tracking-wider" id="activeAlgoTitle">
+                FCFS Profile
               </h3>
-              <p class="text-sm text-[var(--text-muted)] mt-1 font-mono tracking-widest uppercase">Total Seek: <span
-                  class="text-[var(--text-main)] font-bold text-lg" id="activeSeek">0</span></p>
+              <button type="button" class="info-btn" id="activeAlgoInfoBtn">?</button>
             </div>
-            <button type="button" class="info-btn" id="activeAlgoInfoBtn"><i class="fa-solid fa-question"></i></button>
+            <div class="bg-black border-2 border-[var(--border-main)] px-4 py-1 flex items-center gap-3">
+              <span class="font-mono text-xs text-[var(--text-muted)] uppercase">Total Seek:</span>
+              <span class="text-[var(--accent-amber)] font-mono text-xl font-bold" id="activeSeek">0</span>
+            </div>
           </div>
 
           <!-- Content Split -->
-          <div class="flex flex-col lg:flex-row h-[500px]">
+          <div class="flex flex-col lg:flex-row h-[460px]">
             <!-- Chart Context -->
-            <div class="flex-1 p-6 relative min-h-[300px]">
+            <div class="flex-1 p-4 relative min-h-[300px] bg-black">
               <canvas id="diskChart"></canvas>
             </div>
 
             <!-- Sequence Pane -->
             <div
-              class="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] bg-[rgba(0,0,0,0.2)] flex flex-col">
-              <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
-                <span class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest">Calculated
-                  Path</span>
-                <button type="button" class="info-btn" data-info="seek_sequence"><i
-                    class="fa-solid fa-question"></i></button>
+              class="w-full lg:w-64 border-t-2 lg:border-t-0 lg:border-l-2 border-[var(--border-main)] bg-[#080b10] flex flex-col">
+              <div class="p-3 border-b-2 border-[var(--border-main)] flex items-center justify-between bg-black">
+                <span class="text-xs font-mono font-bold text-[var(--accent-cyan)] uppercase">> Trajectory</span>
+                <button type="button" class="info-btn" data-info="seek_sequence">?</button>
               </div>
-              <div class="flex-1 overflow-y-auto p-4 space-y-2 font-mono" id="activeSequence">
+              <div class="flex-1 overflow-y-auto p-2 font-mono text-sm bg-black" id="activeSequence">
                 <!-- Data -->
               </div>
             </div>
@@ -337,32 +352,40 @@
     </div>
   </main>
 
-  <!-- Educational Glass Modal -->
+  <!-- Retro Terminal Modal -->
   <div id="infoModal"
-    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 opacity-0 transition-opacity duration-300 pointer-events-none">
-    <div id="modalBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-md"></div>
+    class="fixed inset-0 z-[200] hidden items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+    <div id="modalBackdrop" class="absolute inset-0 bg-black/80"></div>
 
     <div id="modalContentWrapper"
-      class="glass-panel max-w-2xl w-full p-8 relative z-10 hidden shadow-2xl border-[var(--border-glow)] max-h-[85vh] flex flex-col">
-      <button id="closeModal"
-        class="absolute top-6 right-6 w-10 h-10 rounded-full bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)] flex items-center justify-center transition-all text-[var(--text-muted)] hover:text-white border border-[var(--border-subtle)]">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+      class="pixel-panel max-w-2xl w-full p-1 relative z-10 hidden shadow-2xl border-t-[var(--accent-amber)]">
 
-      <div class="flex items-start gap-4 mb-6 pr-12 shrink-0">
-        <div
-          class="w-12 h-12 rounded-2xl bg-[rgba(129,140,248,0.15)] border border-[rgba(129,140,248,0.3)] flex items-center justify-center text-[var(--accent-primary)] text-xl">
-          <i class="fa-solid fa-bolt"></i>
-        </div>
-        <div>
-          <h3 id="modalTitle" class="text-2xl font-bold text-gradient">Concept</h3>
-          <p class="text-xs text-[var(--text-muted)] tracking-widest uppercase mt-1">Educational Resource</p>
-        </div>
+      <!-- Modal Header (Retro Window-like) -->
+      <div class="bg-[var(--border-main)] p-2 flex items-center justify-between">
+        <span class="font-mono text-xs font-bold text-white uppercase tracking-widest pl-2" id="modalWindowName">>
+          info.txt</span>
+        <button id="closeModal"
+          class="w-6 h-6 bg-red-600 hover:bg-red-500 border-2 border-black flex items-center justify-center text-black">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
 
-      <div id="modalBody"
-        class="text-base text-[var(--text-muted)] leading-relaxed space-y-6 overflow-y-auto pr-4 custom-scrollbar">
-        <!-- Content -->
+      <!-- Modal Content Area -->
+      <div class="bg-black p-6 max-h-[75vh] flex flex-col">
+        <div class="flex items-start gap-4 mb-6 border-b-2 border-dashed border-[var(--border-main)] pb-4 shrink-0">
+          <div class="text-[var(--accent-amber)] text-4xl">
+            <i class="fa-solid fa-book-journal-whills"></i>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="text-3xl font-bold uppercase text-white tracking-wide">Concept</h3>
+            <p class="text-xs text-[var(--accent-cyan)] font-mono uppercase mt-1">> System Manual Entry</p>
+          </div>
+        </div>
+
+        <div id="modalBody"
+          class="font-mono text-sm text-[var(--text-main)] leading-relaxed space-y-4 overflow-y-auto pr-2">
+          <!-- Content -->
+        </div>
       </div>
     </div>
   </div>

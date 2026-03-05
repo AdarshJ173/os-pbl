@@ -12,10 +12,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentResults = null;
     let currentAlgo = 'FCFS';
 
-    // Chart.js global defaults for aesthetic
-    Chart.defaults.font.family = "'Outfit', sans-serif";
-    Chart.defaults.color = "#94a3b8";
-    Chart.defaults.scale.grid.color = "rgba(255, 255, 255, 0.05)";
+    // Chart.js global defaults for retro tech aesthetic
+    Chart.defaults.font.family = "'Space Mono', monospace";
+    Chart.defaults.color = "#8b949e";
+    Chart.defaults.scale.grid.color = "#30363d";
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -29,9 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const btn = form.querySelector('button');
         const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>Processing</span>';
+        btn.innerHTML = '<i class="fa-solid fa-gear fa-spin"></i><span> COMPILING...</span>';
         btn.disabled = true;
-        btn.style.opacity = '0.7';
 
         try {
             const res = await fetch('/api/simulate', {
@@ -44,27 +43,21 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.status === 'success') {
                 currentResults = data.results;
 
-                // Animate transition
-                initialState.style.opacity = '0';
-                setTimeout(() => {
-                    initialState.style.display = 'none';
-                    resultsSection.style.display = 'flex';
-                    renderResults();
-                }, 300);
+                initialState.style.display = 'none';
+                resultsSection.style.display = 'flex';
+                renderResults();
             } else {
-                alert('Anomalous Data Detected: ' + data.message);
+                alert('FATAL ERROR: ' + data.message);
             }
         } catch (err) {
-            alert('Connection severed. Failed to reach the simulation backend.');
+            alert('SYSTEM FAILURE: Cannot reach host server.');
         } finally {
             btn.innerHTML = originalHTML;
             btn.disabled = false;
-            btn.style.opacity = '1';
         }
     });
 
     function renderResults() {
-        // Evaluate optimal algorithm
         let bestSeek = Infinity;
         let bestAlgo = '';
         Object.entries(currentResults).forEach(([algo, info]) => {
@@ -83,23 +76,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const isActive = algo === currentAlgo;
 
             const card = document.createElement('div');
-            card.className = `algo-card border ${isActive ? 'active' : 'border-[var(--border-subtle)]'} p-5 cursor-pointer relative group`;
+            card.className = `pixel-card p-4 ${isActive ? 'active' : ''} group relative`;
             card.innerHTML = `
-                <div class="flex justify-between items-start mb-2 relative z-10">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold tracking-widest uppercase ${isActive ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)]'} transition-colors group-hover:text-[var(--accent-primary)]">${algo}</span>
-                        <button type="button" class="info-btn w-5 h-5 flex items-center justify-center text-[10px]" data-info="algo_${algo}">
-                            <i class="fa-solid fa-expand"></i>
-                        </button>
-                    </div>
-                    ${isBest ? '<div class="px-2 py-0.5 rounded bg-[var(--accent-primary)] text-bg-base text-[10px] font-bold uppercase tracking-wider text-black shadow-[0_0_10px_rgba(129,140,248,0.5)]">Optimal</div>' : ''}
+                <div class="flex justify-between items-start mb-2 relative z-10 w-full">
+                    <span class="font-pixel text-xl tracking-widest uppercase card-title ${isActive ? 'text-[var(--accent-amber)]' : 'text-white'}">${algo}</span>
+                    <button type="button" class="info-btn" data-info="algo_${algo}">?</button>
                 </div>
-                <div class="text-3xl font-mono font-bold ${isActive ? 'text-white' : 'text-[var(--text-main)]'} relative z-10 transition-colors">${info.total_seek}</div>
+                ${isBest ? '<div class="absolute bottom-2 right-2 text-[var(--accent-cyan)] font-mono text-[9px] uppercase tracking-widest [text-shadow:0_0_5px_rgba(15,255,243,0.8)]">> OPTIMAL</div>' : ''}
+                <div class="text-3xl font-pixel text-center text-[var(--text-main)] mt-4">${info.total_seek}</div>
             `;
 
-            // Handle card click
             card.onclick = (e) => {
-                // Prevent interfering with info button
                 if (e.target.closest('.info-btn')) return;
                 selectAlgo(algo);
             };
@@ -107,9 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
             summaryCards.appendChild(card);
         });
 
-        // Initialize display if not already set, or refresh the current one
         if (!currentAlgo || !order.includes(currentAlgo)) {
-            currentAlgo = order[1]; // SSTF
+            currentAlgo = order[1]; // default SSTF
         }
         selectAlgo(currentAlgo);
     }
@@ -118,43 +104,36 @@ document.addEventListener('DOMContentLoaded', () => {
         currentAlgo = algo;
         const info = currentResults[algo];
 
-        // Re-render cards to update active state
-        renderResultsSidebarOnly();
+        // Update cards visually
+        const cards = summaryCards.children;
+        const order = ["FCFS", "SSTF", "SCAN", "C-SCAN", "LOOK", "C-LOOK"];
+        Array.from(cards).forEach((card, index) => {
+            if (order[index] === currentAlgo) {
+                card.classList.add('active');
+                card.querySelector('.card-title').classList.replace('text-white', 'text-[var(--accent-amber)]');
+            } else {
+                card.classList.remove('active');
+                card.querySelector('.card-title').classList.replace('text-[var(--accent-amber)]', 'text-white');
+            }
+        });
 
-        // Update specifics
-        activeAlgoTitle.innerText = `${algo} Analysis`;
+        activeAlgoTitle.innerText = `${algo} PROFILE`;
         activeAlgoInfoBtn.setAttribute('data-info', `algo_${algo}`);
         activeSeek.innerText = info.total_seek;
 
         customScrollbar.innerHTML = info.sequence.map((r, i) => {
             const diff = i > 0 ? Math.abs(info.sequence[i] - info.sequence[i - 1]) : 0;
             return `
-            <div class="flex items-center justify-between py-2 border-b border-[var(--border-subtle)] last:border-0 hover:bg-[rgba(255,255,255,0.05)] transition-colors px-3 rounded-lg cursor-default group">
-                <span class="text-xs text-[var(--text-muted)] group-hover:text-[var(--text-main)] transition-colors">Op ${String(i).padStart(2, '0')}</span>
-                <span class="font-bold text-[var(--accent-primary)] group-hover:text-indigo-300 transition-colors">${r}</span>
-                <span class="text-xs font-bold ${diff > 0 ? 'text-rose-400' : 'text-[var(--text-muted)]'}">${diff > 0 ? `+${diff}` : '-'}</span>
+            <div class="flex items-center justify-between py-1 border-b-[2px] border-dashed border-[#1f2937] hover:bg-[#1f2937] px-2 transition-none cursor-crosshair">
+                <span class="text-xs text-[var(--text-muted)]">> ${String(i).padStart(2, '0')}</span>
+                <span class="font-bold text-[var(--accent-cyan)]">T_${r}</span>
+                <span class="text-xs ${diff > 0 ? 'text-[var(--accent-amber)]' : 'text-gray-600'}">${diff > 0 ? `+${diff}` : '-'}</span>
             </div>
             `;
         }).join('');
 
         renderChart(algo, info.sequence);
         attachInfoListeners();
-    }
-
-    function renderResultsSidebarOnly() {
-        const cards = summaryCards.children;
-        const order = ["FCFS", "SSTF", "SCAN", "C-SCAN", "LOOK", "C-LOOK"];
-
-        Array.from(cards).forEach((card, index) => {
-            const algo = order[index];
-            if (algo === currentAlgo) {
-                card.classList.add('active');
-                card.querySelector('.text-sm').classList.replace('text-[var(--text-muted)]', 'text-[var(--text-main)]');
-            } else {
-                card.classList.remove('active');
-                card.querySelector('.text-sm').classList.replace('text-[var(--text-main)]', 'text-[var(--text-muted)]');
-            }
-        });
     }
 
     function renderChart(algo, sequence) {
@@ -167,38 +146,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const dataPoints = sequence.map((val, idx) => ({ x: val, y: idx }));
 
-        // Create sleek gradient for the area under the curve (if line chart used)
-        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-        gradient.addColorStop(0, 'rgba(129, 140, 248, 0.4)');
-        gradient.addColorStop(1, 'rgba(129, 140, 248, 0.0)');
-
         window.myChart = new Chart(ctx, {
-            type: 'line', // we use line to apply area fills
+            type: 'line',
             data: {
                 datasets: [{
-                    label: algo + ' Trajectory',
+                    label: algo + ' TRAJECTORY',
                     data: dataPoints,
-                    borderColor: '#818cf8',
-                    backgroundColor: gradient,
-                    borderWidth: 2,
-                    pointBackgroundColor: '#09090b',
-                    pointBorderColor: '#818cf8',
+                    borderColor: '#ff7b00', // Amber neon line
+                    borderWidth: 3,
+                    pointBackgroundColor: '#0ffff3', // Cyan dots
+                    pointBorderColor: '#010409',
                     pointBorderWidth: 2,
-                    pointRadius: 5,
-                    pointHoverRadius: 8,
-                    pointHoverBackgroundColor: '#818cf8',
-                    pointHoverBorderColor: '#fff',
-                    fill: false, // Turn off fill to just show the neon line connecting dots cleanly
+                    pointRadius: 6,
+                    pointHoverRadius: 10,
+                    pointHoverBackgroundColor: '#fff',
+                    fill: false,
                     tension: 0,
-                    stepped: false
+                    stepped: false // we keep angular straight lines for tech vibe
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: {
-                    padding: { top: 10, bottom: 10, left: 10, right: 10 }
-                },
+                layout: { padding: 15 },
                 scales: {
                     x: {
                         type: 'linear',
@@ -206,50 +176,44 @@ document.addEventListener('DOMContentLoaded', () => {
                         min: 0,
                         max: size - 1,
                         grid: {
-                            color: 'rgba(255, 255, 255, 0.05)',
-                            drawBorder: false,
-                            tickLength: 0
+                            color: '#30363d',
+                            lineWidth: 2,
+                            drawBorder: true
                         },
-                        title: {
-                            display: true,
-                            text: 'Cylinder Extent',
-                            color: '#94a3b8',
-                            font: { size: 12, weight: '600', family: "'JetBrains Mono', monospace" }
-                        },
-                        ticks: { color: '#94a3b8', font: { family: "'JetBrains Mono', monospace" } }
+                        title: { display: false },
+                        ticks: { color: '#0ffff3', font: { family: "'VT323', monospace", size: 16 } }
                     },
                     y: {
                         type: 'linear',
                         reverse: true,
                         grid: {
-                            color: 'rgba(255, 255, 255, 0.05)',
-                            drawBorder: false,
-                            tickLength: 0
+                            color: '#30363d',
+                            lineWidth: 2,
+                            drawBorder: true
                         },
                         title: { display: false },
                         ticks: {
                             stepSize: 1,
                             precision: 0,
-                            color: '#94a3b8',
-                            font: { family: "'JetBrains Mono', monospace" },
-                            callback: function (val) { return 'OP ' + String(val).padStart(2, '0'); }
+                            color: '#8b949e',
+                            font: { family: "'Space Mono', monospace", size: 11 },
+                            callback: function (val) { return 'OP_' + String(val).padStart(2, '0'); }
                         }
                     }
                 },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: 'rgba(9, 9, 11, 0.9)',
-                        titleFont: { family: "'Outfit', sans-serif", size: 14, weight: 'bold' },
-                        bodyFont: { family: "'JetBrains Mono', monospace", size: 13 },
-                        padding: 12,
-                        cornerRadius: 8,
-                        borderColor: 'rgba(129, 140, 248, 0.3)',
-                        borderWidth: 1,
+                        backgroundColor: '#010409',
+                        titleFont: { family: "'VT323', monospace", size: 18 },
+                        bodyFont: { family: "'Space Mono', monospace", size: 12 },
+                        padding: 10,
+                        borderColor: '#ff7b00',
+                        borderWidth: 2,
                         callbacks: {
                             title: function () { return null; },
                             label: function (context) {
-                                return `Head => Track ${context.parsed.x}`;
+                                return `> HEAD POSITION = ${context.parsed.x}`;
                             }
                         }
                     }
@@ -258,125 +222,93 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Modal & Educational Content Logic
+    // Modal Dictionary
     const educationalContent = {
         "request_sequence": {
-            title: "Request Sequence",
-            body: `<p>A comma-separated array of cylinder indices representing spatial memory locations requesting I/O access.</p>
-                   <div class="mt-6 p-4 rounded-xl bg-[rgba(129,140,248,0.1)] border border-[rgba(129,140,248,0.2)]">
-                       <h4 class="text-[var(--accent-primary)] font-bold text-sm mb-2 uppercase tracking-widest"><i class="fa-solid fa-cube mr-2"></i> Mental Model</h4>
-                       <p class="text-sm">Visualize an autonomous elevator navigating floors. These numbers are the buttons pressed by asynchronous users.</p>
-                   </div>`
+            title: "Request [Sequence] Array",
+            body: `<p>A comma-separated string mapping logical block addresses (LBAs) mapping to physical cylinder tracks requesting read/write interrupts.</p>
+                   <div class="mt-4 p-3 border-l-4 border-[var(--accent-cyan)] bg-[rgba(15,255,243,0.05)] text-[var(--accent-cyan)] uppercase">> ANALOGY: Like an autonomous elevator queuing requested floors.</div>`
         },
         "initial_head": {
-            title: "Initial Head Vector",
-            body: `<p>The definitive starting coordinate (cylinder number) of the disk's physical Read/Write actuator arm prior to executing the sequence.</p>
-                   <p class="mt-4 opacity-80">This grounds the algorithms, dictating the immediate delta required for the first operation.</p>`
+            title: "Initial Actuator_Head",
+            body: `<p>The resting physical position [Track Index] of the disk's Read/Write spindle arm immediately prior to the execution cycle.</p>`
         },
         "disk_size": {
-            title: "Disk Topology (Total Cylinders)",
-            body: `<p>The absolute physical boundaries of the disk platter.</p>
-                   <p class="mt-4 font-mono text-xs bg-[var(--bg-base)] p-3 rounded-lg border border-[var(--border-subtle)]">Valid Indexing: [0, Size - 1]</p>
-                   <p class="mt-4 text-sm opacity-80">Algorithms like SCAN and C-SCAN rely on this absolute upper limit to define their extremity sweep behavior.</p>`
+            title: "Platter Limit [Total_Size]",
+            body: `<p>The absolute maximum addressable physical bounds of the magnetic disk.</p>
+                   <p class="mt-4 p-2 bg-[#1f2937] text-white">System Indexing Range: [0] to [SIZE - 1]</p>`
         },
         "direction": {
-            title: "Actuator Direction",
-            body: `<p>The initial momentum vector for the Read/Write head.</p>
-                   <p class="mt-3 text-[var(--accent-primary)] text-sm font-semibold uppercase tracking-widest">Applies to: SCAN, C-SCAN, LOOK, C-LOOK</p>
-                   <div class="mt-4 grid grid-cols-2 gap-4">
-                     <div class="p-4 rounded-xl border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.02)] text-center">
-                        <i class="fa-solid fa-arrow-left text-xl mb-2 text-[var(--text-main)]"></i>
-                        <h5 class="font-bold text-white text-sm">Left</h5>
-                        <p class="text-xs mt-1">Towards Track 0</p>
-                     </div>
-                     <div class="p-4 rounded-xl border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.02)] text-center">
-                        <i class="fa-solid fa-arrow-right text-xl mb-2 text-[var(--text-main)]"></i>
-                        <h5 class="font-bold text-white text-sm">Right</h5>
-                        <p class="text-xs mt-1">Towards Max Bound</p>
-                     </div>
-                   </div>`
+            title: "Actuator Initial_Vector",
+            body: `<p>The deterministic physical velocity direction initialized by the OS scheduler.</p>
+                   <ul class="list-none mt-4 space-y-2 border-2 border-[#1f2937] p-4 text-[var(--accent-amber)] uppercase">
+                     <li><strong><Left> :</strong> Head accelerates towards central hub (Track 0).</li>
+                     <li><strong><Right>:</strong> Head accelerates towards outer rim (Max Size).</li>
+                   </ul>`
         },
         "disk_scheduling": {
-            title: "Disk Scheduling Architecture",
-            body: `<p>Because physical disks possess mechanical latency due to moving arms (Seek Time) and spinning platters (Rotational Latency), raw processing of requests in order leads to catastrophic performance degradation.</p>
-                   <p class="mt-4"><strong>Disk Scheduling Algorithms</strong> act as spatial optimizers. By dynamically reordering the execution queue, the OS drastically minimizes actuator travel, maximizing I/O bandwidth and system throughput.</p>`
+            title: "Disk_Sched_Optimizer.exe",
+            body: `<p>Because physical platters possess extreme mechanical latency (Seek + Rotation), processing logical queue calls blindly leads to catastrophic IO bottlenecks.</p>
+                   <p class="mt-4"><strong>Algorithms sort trajectories to mathematically guarantee the lowest actuator traversal delta, saving critical milliseconds.</strong></p>`
         },
         "total_seek_time": {
-            title: "Total Seek Delta",
-            body: `<p>The absolute scalar distance the physical actuator had to traverse to resolve the entire operational queue.</p>
-                   <div class="mt-6 bg-[var(--bg-base)] p-4 rounded-xl border border-[var(--border-subtle)] font-mono text-sm">
-                       <span class="text-[var(--accent-primary)] font-bold">∑</span> | Request<sub>n</sub> - Request<sub>n-1</sub> |
+            title: "Metric: Total_Seek_Delta",
+            body: `<p>The sum absolute integer distance the physical hardware head traversed to resolve the queue.</p>
+                   <div class="mt-4 border-2 border-red-500 bg-red-900/30 font-mono p-4 text-red-400">
+                     FORMULA: ∑ | T(N) - T(N-1) |
                    </div>
-                   <p class="mt-4 text-sm text-[var(--text-main)]"><i class="fa-solid fa-bolt text-[var(--accent-primary)] mr-2"></i><strong>Metric:</strong> Lower delta equates to superior optimization and reduced mechanical latency.</p>`
+                   <p class="mt-4 text-[var(--accent-cyan)] uppercase">> Minimized integer = Superior Algorithm.</p>`
         },
         "seek_sequence": {
-            title: "Computed Trajectory",
-            body: `<p>The deterministic, optimized array of cylinder coordinates ordered chronologically based on the heuristic logic of the active algorithm.</p>`
+            title: "Trajectory Path",
+            body: `<p>The calculated array of track nodes generated by the active algorithm heuristic.</p>`
         },
         "algo_FCFS": {
-            title: "FCFS (First-Come, First-Served)",
-            body: `<p>The primitive standard. Executes requests sequentially based strictly on their arrival timestamp.</p>
-                   <div class="mt-6 flex flex-col sm:flex-row gap-4">
-                       <div class="flex-1 border-l-2 border-emerald-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Advantages</p>
-                           <p class="text-sm opacity-80">Absolute fairness. Zero algorithmic overhead. Immune to starvation.</p>
-                       </div>
-                       <div class="flex-1 border-l-2 border-rose-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Drawbacks</p>
-                           <p class="text-sm opacity-80">Disastrous seek times due to wild, unpredictable arm swings across the platter.</p>
-                       </div>
+            title: "ALGO :: FCFS [First-Come First-Served]",
+            body: `<p>Null optimization. Processes the interrupt queue strictly linearly based on arrival timestamp.</p>
+                   <div class="mt-4 border-2 border-[var(--border-main)] py-2 px-4">
+                     <p class="text-green-500 uppercase font-bold">> STATUS: POSITIVE</p> Absolute fairness. Zero processing overhead. No deadlock risk.
+                   </div>
+                   <div class="border-[var(--border-main)] border-2 border-t-0 p-4">
+                     <p class="text-red-500 uppercase font-bold">> WARNING: CRITICAL NEGATIVE</p> Random erratic arm swings destroy mechanical lifespan and bottleneck performance.
                    </div>`
         },
         "algo_SSTF": {
-            title: "SSTF (Shortest Seek Time First)",
-            body: `<p>Greedy optimization. Conceptually similar to Dijkstra's—it continuously selects the pending request possessing the minimal delta from the current head coordinate.</p>
-                   <div class="mt-6 flex flex-col sm:flex-row gap-4">
-                       <div class="flex-1 border-l-2 border-emerald-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Advantages</p>
-                           <p class="text-sm opacity-80">Massively reduces total seek delta. Exponentially higher throughput than FCFS.</p>
-                       </div>
-                       <div class="flex-1 border-l-2 border-rose-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Drawbacks</p>
-                           <p class="text-sm opacity-80">Susceptible to <strong class="text-rose-400">Starvation</strong>. Extreme ends of the disk may be continually ignored if central requests keep arriving.</p>
-                       </div>
+            title: "ALGO :: SSTF [Shortest Seek Time First]",
+            body: `<p>Greedy logic loop. The actuator locks onto the nearest geographic sector relative to its current XY, regardless of queue priority.</p>
+                   <div class="mt-4 border-2 border-[var(--border-main)] py-2 px-4">
+                     <p class="text-green-500 uppercase font-bold">> STATUS: POSITIVE</p> Instant, massive reduction in traversal delta compared to FCFS.
+                   </div>
+                   <div class="border-[var(--border-main)] border-2 border-t-0 p-4">
+                     <p class="text-red-500 uppercase font-bold">> WARNING: STARVATION CASCADE</p> Distant requested tracks will time out indefinitely if a localized burst cluster keeps the arm trapped in one radial zone.
                    </div>`
         },
         "algo_SCAN": {
-            title: "SCAN (The Elevator Heuristic)",
-            body: `<p>The arm sweeps linearly in one direction, resolving all requests in its path until it hits the <strong>absolute physical boundary</strong> of the disk. It then reverses the vector and sweeps back.</p>
-                   <div class="mt-6 flex flex-col sm:flex-row gap-4">
-                       <div class="flex-1 border-l-2 border-emerald-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Advantages</p>
-                           <p class="text-sm opacity-80">High throughput, bounded variance, entirely eliminates starvation.</p>
-                       </div>
-                       <div class="flex-1 border-l-2 border-rose-500 pl-4">
-                           <p class="font-bold text-white text-sm uppercase tracking-widest mb-2">Drawbacks</p>
-                           <p class="text-sm opacity-80">Inefficient. Forces the actuator to the extreme track even if the final request was encountered earlier.</p>
-                       </div>
+            title: "ALGO :: SCAN [Elevator Logic]",
+            body: `<p>The actuator accelerates linearly until it strikes the absolute physical rim of the platter chassis [0 or Max], bypassing unrequested tracks purely out of momentum, then rebounds.</p>
+                   <div class="mt-4 border-2 border-[var(--border-main)] py-2 px-4">
+                     <p class="text-green-500 uppercase font-bold">> STATUS: POSITIVE</p> Mathematically prevents starvation. Predictable throughput bounding.
+                   </div>
+                   <div class="border-[var(--border-main)] border-2 border-t-0 p-4">
+                     <p class="text-red-500 uppercase font-bold">> WARNING: INEFFICIENCY</p> Bashing into the chassis wall when the final request was 40% closer is a massive waste of IO bandwidth.
                    </div>`
         },
         "algo_C-SCAN": {
-            title: "C-SCAN (Circular SCAN)",
-            body: `<p>A variant of SCAN treating the disk as a wrapped cylinder. It sweeps in one direction to the boundary, then executes an immediate <strong>fast-return</strong> to the opposite boundary <em>without</em> servicing requests on the return.</p>
-                   <div class="mt-6 bg-[rgba(255,255,255,0.02)] p-4 rounded-xl border border-[var(--border-subtle)]">
-                       <p class="font-bold text-white text-sm uppercase tracking-widest mb-2 text-[var(--accent-primary)]">Why Fast-Return?</p>
-                       <p class="text-sm opacity-80">It guarantees an identical expected wait time for all tracks, whereas standard SCAN unfairly favors center tracks.</p>
-                   </div>`
+            title: "ALGO :: Circular SCAN",
+            body: `<p>Treats the physical platter as an endless software loop. Sweeps towards one rim, then forces an instant silent-recoil to the polar opposite rim without acknowledging any requests on the return flight.</p>
+                   <p class="mt-4 p-4 border border-[var(--accent-cyan)] text-[var(--accent-cyan)]">> RESULT: Guarantees 100% uniform expected wait latency for all data sectors, correcting SCAN's bias for center tracks.</p>`
         },
         "algo_LOOK": {
-            title: "LOOK Optimization",
-            body: `<p>The intelligent evolution of SCAN. Instead of blindly sweeping to the physical track limits, the actuator utilizes a look-ahead mechanism.</p>
-                   <p class="mt-4 p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] text-sm">
-                       It only sweeps as far as the <strong>final pending request</strong> in the current vector, then immediately reverses. This saves crucial milliseconds by trimming dead space.
-                   </p>`
+            title: "ALGO :: LOOK [Smart SCAN]",
+            body: `<p>A patched iteration of SCAN. Memory look-ahead arrays track the lowest/highest integer in the active queue.</p>
+                   <p class="mt-4">> The actuator reverses polarity precisely at the furthest request node, completely circumventing SCAN's physical-boundary bottleneck.</p>`
         },
         "algo_C-LOOK": {
-            title: "C-LOOK Optimization",
-            body: `<p>The apex of the SCAN family. Merges the circular fairness of C-SCAN with the intelligent look-ahead of LOOK.</p>
-                   <ul class="mt-4 list-disc ml-5 space-y-2 text-sm opacity-80">
-                       <li>Sweeps only to the last request in the current direction.</li>
-                       <li>Fast-returns strictly to the first request at the opposite end, not track 0.</li>
-                   </ul>`
+            title: "ALGO :: Circular LOOK",
+            body: `<p>The ultimate fusion model. Integrates the uniform latency buffering of C-SCAN with the aggressive dynamic bounding matrices of LOOK.</p>
+                   <p class="mt-4 p-4 border-l-4 border-amber-500 text-amber-500 uppercase font-bold">
+                     > Execution: Sweep to last node -> Silent recoil to furthest opposite node -> Loop.
+                   </p>`
         }
     };
 
@@ -394,19 +326,13 @@ document.addEventListener('DOMContentLoaded', () => {
         modalTitle.innerText = content.title;
         modalBody.innerHTML = content.body;
 
-        // Remove display none, but keep opacity 0
         infoModal.classList.remove('hidden');
         infoModal.classList.add('flex');
 
-        // Force reflow
         void infoModal.offsetWidth;
 
-        // Apply classes to fade in
         infoModal.classList.remove('opacity-0');
         infoModal.classList.add('opacity-100');
-
-        // Keep backdrop pointer events tight
-        infoModal.classList.replace('pointer-events-none', 'pointer-events-auto');
 
         modalContentWrapper.classList.remove('hidden');
         modalContentWrapper.classList.add('modal-enter');
@@ -416,7 +342,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeInfoModal() {
         infoModal.classList.remove('opacity-100');
         infoModal.classList.add('opacity-0');
-        infoModal.classList.replace('pointer-events-auto', 'pointer-events-none');
 
         modalContentWrapper.classList.remove('modal-enter');
         modalContentWrapper.classList.add('modal-exit');
@@ -425,14 +350,13 @@ document.addEventListener('DOMContentLoaded', () => {
             infoModal.classList.add('hidden');
             infoModal.classList.remove('flex');
             modalContentWrapper.classList.add('hidden');
-        }, 300);
+        }, 200);
     }
 
     closeModalBtn.addEventListener('click', closeInfoModal);
     modalBackdrop.addEventListener('click', closeInfoModal);
 
     function attachInfoListeners() {
-        // Clone and replace to prevent duplicate events on re-renders
         const oldBtns = document.querySelectorAll('.info-btn');
         oldBtns.forEach(btn => {
             const clone = btn.cloneNode(true);
